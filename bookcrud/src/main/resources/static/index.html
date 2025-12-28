@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Book Management</title>
+    <style>
+        body { font-family: Arial; background: linear-gradient(to right, #667eea, #764ba2); color: white; text-align: center; }
+        .card { background: white; color: black; width: 420px; margin: auto; padding: 20px; border-radius: 12px; }
+        input, button { margin: 6px; padding: 8px; width: 90%; }
+        button { background: #667eea; color: white; border: none; cursor: pointer; border-radius: 5px; }
+        .edit { background: #f39c12; }
+        .delete { background: #e74c3c; }
+    </style>
+</head>
+<body>
+<h1>Book Management CRUD App</h1>
+<div class="card">
+    <input type="hidden" id="bookId">
+    <input id="title" placeholder="Book Title">
+    <input id="author" placeholder="Author">
+    <button onclick="addOrUpdateBook()">Save Book</button>
+    <h3>All Books</h3>
+    <ul id="list"></ul>
+</div>
+
+<script>
+    function loadBooks() {
+        fetch('/books')
+            .then(res => res.json())
+            .then(data => {
+                let list = document.getElementById("list");
+                list.innerHTML = "";
+                data.forEach(b => {
+                    list.innerHTML += `
+                        <li>
+                            ${b.id} - ${b.title} by ${b.author}
+                            <br>
+                            <button class="edit" onclick="editBook(${b.id}, '${b.title}', '${b.author}')">Edit</button>
+                            <button class="delete" onclick="deleteBook(${b.id})">Delete</button>
+                        </li><hr>`;
+                });
+            });
+    }
+
+    function addOrUpdateBook() {
+        let id = document.getElementById("bookId").value;
+        let book = { title: title.value, author: author.value };
+        if (id === "") {
+            fetch('/books', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(book) })
+                .then(clearForm).then(loadBooks);
+        } else {
+            fetch('/books/' + id, { method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(book) })
+                .then(clearForm).then(loadBooks);
+        }
+    }
+
+    function editBook(id, titleVal, authorVal) {
+        document.getElementById("bookId").value = id;
+        title.value = titleVal;
+        author.value = authorVal;
+    }
+
+    function deleteBook(id) {
+        fetch('/books/' + id, { method: 'DELETE' })
+            .then(loadBooks);
+    }
+
+    function clearForm() {
+        document.getElementById("bookId").value = "";
+        title.value = "";
+        author.value = "";
+    }
+
+    loadBooks();
+</script>
+</body>
+</html>
